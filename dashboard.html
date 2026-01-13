@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แดชบอร์ดข้อมูล · Accident Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+
+<body data-page="dashboard">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>Accident Dashboard</h1>
+            <p>แดชบอร์ดการเกิดอุบัติเหตุ</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <a class="nav-item" data-nav="about" href="about.html">เกี่ยวกับข้อมูล <span class="pill">เกี่ยวกับ</span></a>
+        <a class="nav-item" data-nav="columns" href="columns.html">คอลัมน์ที่สำคัญ <span class="pill">คอลัมน์</span></a>
+        <a class="nav-item" data-nav="process" href="process.html">ขั้นตอนและวิธีจัดการข้อมูล <span class="pill">ขั้นตอน</span></a>
+        <a class="nav-item active" data-nav="dashboard" href="dashboard.html">แดชบอร์ดข้อมูล <span class="pill">แดชบอร์ด</span></a>
+        <a class="nav-item" data-nav="authors" href="authors.html">ข้อมูลผู้จัดทำ <span class="pill">ผู้จัดทำ</span></a>
+      </nav>
+
+      <div class="sb-bottom">
+        <button class="btn" id="btnLogout" title="ออกจากระบบ">ออกจากระบบ</button>
+        <a class="btn primary" href="dashboard.html" title="ไปหน้าแดชบอร์ด">ดูกราฟ</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <h2>แดชบอร์ดข้อมูล</h2>
+          <p>เลือกตัวกรองแล้วดูกราฟหลายรูปแบบ พร้อมตารางตัวอย่างข้อมูล</p>
+        </div>
+        <div class="badge" id="sessionBadge">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+      </div>
+
+      <!-- ✅ กล่องแจ้ง Error (ซ่อนเองเมื่อโหลดสำเร็จ) -->
+      <div class="card" id="errBox" style="display:none; border:1px solid rgba(239,68,68,.35);">
+        <h3 style="margin:0 0 6px;">เกิดปัญหาในการโหลดข้อมูล/กราฟ</h3>
+        <p class="note" style="margin:0 0 10px;">
+          โปรดเปิดผ่าน Live Server และตรวจว่าไฟล์ vendor/CSV อยู่ครบ
+        </p>
+        <pre id="errMsg" style="white-space:pre-wrap; margin:0; font-size:12px; opacity:.9;"></pre>
+      </div>
+
+      <section class="grid">
+
+        <div class="card">
+          <h3>ตัวกรองหลัก</h3>
+          <div class="note">เลือกตัวกรองเพื่อดูเฉพาะเหตุการณ์ที่ต้องการ — กราฟและตารางจะอัปเดตอัตโนมัติ</div>
+          <hr class="soft"/>
+          <div class="filters">
+            <div class="field">
+              <label>ปี</label>
+              <select class="select" id="fYear"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>เดือน</label>
+              <select class="select" id="fMonth"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>ชั่วโมง</label>
+              <select class="select" id="fHour"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>พื้นที่/เมือง</label>
+              <select class="select" id="fMunicipality"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>ประเภทการชน</label>
+              <select class="select" id="fCollision"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>สภาพอากาศ</label>
+              <select class="select" id="fWeather"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field">
+              <label>ความรุนแรงบาดเจ็บ</label>
+              <select class="select" id="fInjury"><option value="">ทั้งหมด</option></select>
+            </div>
+            <div class="field" style="grid-column: span 5;">
+              <label>ค้นหาถนน/จุดตัด</label>
+              <input class="input" id="fSearch" placeholder="พิมพ์ชื่อถนน เช่น MAIN, 355, ..." />
+            </div>
+            <div class="field" style="grid-column: span 2; display:flex; align-items:flex-end; gap:10px;">
+              <button class="btn primary" id="btnReset" style="width:100%;">ล้างตัวกรอง</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <h3 style="margin:0;">สรุปผล</h3>
+              <p class="note" style="margin:6px 0 0;">สรุปจากข้อมูล “หลังกรอง” ในขณะนี้</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn primary" id="btnWord" title="ส่งออกรายงาน Word">ส่งออกรายงาน Word</button>
+            </div>
+          </div>
+
+          <hr class="soft"/>
+          <div class="kpi-row">
+            <div class="kpi"><div class="label">จำนวนอุบัติเหตุ (ตามตัวกรอง)</div><div class="value" id="kpiFiltered">–</div><div class="sub">แถว</div></div>
+            <div class="kpi"><div class="label">พื้นที่ที่เกิดมากสุด (Top)</div><div class="value" id="kpiTopArea">–</div><div class="sub">municipality</div></div>
+            <div class="kpi"><div class="label">ประเภทการชนที่พบมากสุด</div><div class="value" id="kpiTopCollision">–</div><div class="sub">collisionType</div></div>
+            <div class="kpi"><div class="label">ชั่วโมงที่เกิดมากสุด</div><div class="value" id="kpiTopHour">–</div><div class="sub">crashHour</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>แนวโน้มจำนวนอุบัติเหตุตามเดือน</h3>
+          <div style="height:380px;"><canvas id="chMonth"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-column: span 6;">
+          <h3>การกระจายตามชั่วโมง</h3>
+          <div style="height:340px;"><canvas id="chHour"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-column: span 6;">
+          <h3>สภาพอากาศที่เกิดเหตุบ่อย (Top 10)</h3>
+          <div style="height:340px;"><canvas id="chWeather"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-column: span 6;">
+          <h3>สัดส่วนประเภทการชน (Top 8)</h3>
+          <div style="height:340px;"><canvas id="chCollision"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-column: span 6;">
+          <h3>ความรุนแรงการบาดเจ็บ (Top 8)</h3>
+          <div style="height:340px;"><canvas id="chInjury"></canvas></div>
+        </div>
+
+        <div class="card" style="grid-column: span 12;">
+          <h3>แผนที่จุดเกิดอุบัติเหตุ (ตามตัวกรอง)</h3>
+          <div class="note">แสดงเฉพาะแถวที่มีพิกัด Latitude/Longitude (จำกัดจำนวนเพื่อความเร็ว)</div>
+          <hr class="soft"/>
+          <div id="map" style="height:520px;"></div>
+          <p class="small" id="mapHint" style="margin:10px 0 0;">–</p>
+        </div>
+
+        <div class="card">
+          <h3>ตัวอย่างข้อมูล (ตัวอย่าง 200 แถวแรกหลังกรอง)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>วันเวลา</th>
+                  <th>พื้นที่/เมือง</th>
+                  <th>ถนน</th>
+                  <th>จุดตัด</th>
+                  <th>ประเภทการชน</th>
+                  <th>อากาศ</th>
+                  <th>บาดเจ็บ</th>
+                  <th>จำกัดความเร็ว</th>
+                </tr>
+              </thead>
+              <tbody id="tblSample"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Auth / Common -->
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    const s = window.Auth.requireAuth();
+    const badge = document.getElementById("sessionBadge");
+    if(s && badge) badge.textContent = "ผู้ใช้: " + s.username + " · สิทธิ์: " + s.role;
+  </script>
+
+  <!-- Vendor (โหลดครั้งเดียว) -->
+  <script src="assets/vendor/papaparse.min.js"></script>
+  <script src="assets/vendor/chart.umd.min.js"></script>
+  <script src="assets/vendor/leaflet.js"></script>
+
+  <!-- Core -->
+  <script src="assets/js/app.js"></script>
+
+  <script src="assets/js/dashboard_page.js"></script>
+</body>
+</html>

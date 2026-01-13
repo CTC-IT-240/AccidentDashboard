@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกี่ยวกับข้อมูล · Accident Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body data-page="about">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>Accident Dashboard</h1>
+            <p>แดชบอร์ดการเกิดอุบัติเหตุ</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <a class="nav-item" data-nav="about" href="about.html">เกี่ยวกับข้อมูล <span class="pill">เกี่ยวกับ</span></a>
+        <a class="nav-item" data-nav="columns" href="columns.html">คอลัมน์ที่สำคัญ <span class="pill">คอลัมน์</span></a>
+        <a class="nav-item" data-nav="process" href="process.html">ขั้นตอนและวิธีจัดการข้อมูล <span class="pill">ขั้นตอน</span></a>
+        <a class="nav-item" data-nav="dashboard" href="dashboard.html">แดชบอร์ดข้อมูล <span class="pill">แดชบอร์ด</span></a>
+        <a class="nav-item" data-nav="authors" href="authors.html">ข้อมูลผู้จัดทำ <span class="pill">ผู้จัดทำ</span></a>
+      </nav>
+
+      <div class="sb-bottom">
+        <button class="btn" id="btnLogout" title="ออกจากระบบ">ออกจากระบบ</button>
+        <a class="btn primary" href="dashboard.html" title="ไปหน้าแดชบอร์ด">ดูกราฟ</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <h2>เกี่ยวกับข้อมูล</h2>
+          <p>ภาพรวมข้อมูลอุบัติเหตุแบบสรุปเร็ว + ความพร้อมใช้งานของข้อมูล + แผนที่จุดเกิดเหตุ</p>
+        </div>
+        <div class="badge" id="sessionBadge">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+      </div>
+
+      <section class="grid">
+
+<div class="card" style="background:transparent; border:none; box-shadow:none; padding:0;">
+  
+  <div class="stat-row" style="grid-template-columns: repeat(2, 1fr);">
+    <div class="stat-card">
+      <div class="stat-icon"><span>🗂️</span></div>
+      <div class="stat-meta">
+        <p class="title">จำนวนข้อมูลทั้งหมด</p>
+        <div class="big" id="kpiTotal2">–</div>
+        <div class="sub">แถว (Rows)</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon"><span>📌</span></div>
+      <div class="stat-meta">
+        <p class="title">จำนวนคอลัมน์</p>
+        <div class="big" id="kpiCols2">–</div>
+        <div class="sub">คอลัมน์ (Columns)</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="card" style="background:transparent; border:none; box-shadow:none; padding:0;">
+  <div class="about-grid">
+    <div class="panel">
+      <h3>สัดส่วนความพร้อมใช้งานของข้อมูล</h3>
+      <div class="note">คำนวณจากการตรวจคอลัมน์สำคัญ (ปี/เดือน/ชั่วโมง/พื้นที่/ประเภทการชน/อากาศ/บาดเจ็บ)</div>
+      <hr class="soft"/>
+      <div class="twocol" style="grid-template-columns: 1fr 1fr; align-items:center;">
+        <div>
+          <canvas id="chClean"></canvas>
+        </div>
+        <div class="checklist">
+          <div class="check">
+            <div class="mark">✅</div>
+            <div>
+              <b>ตรวจสอบค่าว่าง (Missing Values):</b>
+              <div class="small" id="missMsg">–</div>
+            </div>
+          </div>
+          <div class="check">
+            <div class="mark">✅</div>
+            <div>
+              <b>ตรวจสอบข้อมูลผิดปกติ (Basic Validation):</b>
+              <div class="small" id="valMsg">–</div>
+            </div>
+          </div>
+          <div class="check">
+            <div class="mark">✅</div>
+            <div>
+              <b>จัดรูปแบบคอลัมน์ (Formatting):</b>
+              <div class="small" id="fmtMsg">–</div>
+            </div>
+          </div>
+          <div class="check">
+            <div class="mark">🎯</div>
+            <div>
+              <b>สถานะปัจจุบัน:</b>
+              <div class="small" id="statusMsg">–</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:10px;">
+        หมายเหตุ: “Error/Removed” ในโปรเจกต์นี้หมายถึงแถวที่ <b>ข้อมูลสำคัญไม่ครบ</b> จึงไม่นำไปใช้ในกราฟหลัก
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>ภาพรวมจากไฟล์ (Quick Facts)</h3>
+      <div class="quickfacts">
+        <div class="qbox">
+          <div class="k">ช่วงวัน-เวลาในข้อมูล</div>
+          <div class="v" id="qDateRange">–</div>
+        </div>
+        <div class="qbox">
+          <div class="k">จำนวนพื้นที่ (municipality) ไม่ซ้ำ</div>
+          <div class="v" id="qAreas">–</div>
+        </div>
+        <div class="qbox">
+          <div class="k">จำนวนประเภทการชน ไม่ซ้ำ</div>
+          <div class="v" id="qCollision">–</div>
+        </div>
+        <div class="qbox">
+          <div class="k">จำนวนสภาพอากาศ ไม่ซ้ำ</div>
+          <div class="v" id="qWeather">–</div>
+        </div>
+        <div class="qbox" style="grid-column: span 2;">
+          <div class="k">พิกัดแผนที่ (lat/lng) ที่ใช้งานได้</div>
+          <div class="v" id="qGeo">–</div>
+        </div>
+      </div>
+
+      <hr class="soft"/>
+      <div class="note">
+        * หมายเหตุ: ชุดข้อมูลนี้ถูกอ่านจากไฟล์ CSV ที่แนบอยู่ในเว็บ (ไม่ต้องอัปโหลด) และสามารถกรอง/ดูแนวโน้มได้ในแท็บ “แดชบอร์ดข้อมูล”
+      </div>
+    </div>
+  </div>
+</div>
+
+</section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    // protect pages
+    const s = window.Auth.requireAuth();
+    const badge = document.getElementById("sessionBadge");
+    if(s && badge) badge.textContent = "ผู้ใช้: " + s.username + " · สิทธิ์: " + s.role;
+  </script>
+  
+<script src="assets/vendor/papaparse.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
+
+
+
+
+<script src="assets/js/app.js"></script>
+<script>
+(async () => {
+  const rows = await window.CrashData.load();
+  const cols = Object.keys(rows[0] || {});
+  const fmt = window.CrashData.fmt;
+
+  // KPI
+  document.getElementById("kpiTotal2").textContent = fmt(rows.length);
+  document.getElementById("kpiCols2").textContent = fmt(cols.length);
+
+  // Define "error/removed" rows = missing any critical fields
+  const critical = ["crashYear","crashMonth","crashHour","municipality","collisionType","weather","injurySeverity"];
+  const isMissing = (v) => v === null || v === undefined || v === "" || String(v).toLowerCase() === "nan";
+  let ok=0, bad=0;
+  for(const r of rows){
+    const miss = critical.some(k => isMissing(r[k]));
+    if(miss) bad++; else ok++;
+  }
+
+  // Cleanliness donut
+  const ctx = document.getElementById("chClean");
+  const ch = new Chart(ctx, {
+    type:"doughnut",
+    data:{
+      labels:["ข้อมูลพร้อมใช้งาน","Error/Removed"],
+      datasets:[{ data:[ok,bad], borderWidth:0 }]
+    },
+    options:{
+      cutout:"72%",
+      plugins:{ legend:{ position:"bottom" } }
+    }
+  });
+
+  // Checklist texts
+  const missAny = bad > 0;
+  document.getElementById("missMsg").textContent = missAny ? `พบ ${fmt(bad)} แถวที่ข้อมูลสำคัญไม่ครบ` : "ไม่พบ (0 ช่องว่างในคอลัมน์สำคัญ)";
+  // Basic validation: year 1900-2100, month 1-12, hour 0-23
+  let invalid=0;
+  for(const r of rows){
+    const y=r.crashYear, m=r.crashMonth, h=r.crashHour;
+    if((y!==null && y!==undefined && Number.isFinite(y) && (y<1900 || y>2100)) ||
+       (m!==null && m!==undefined && Number.isFinite(m) && (m<1 || m>12)) ||
+       (h!==null && h!==undefined && Number.isFinite(h) && (h<0 || h>23))){
+      invalid++;
+    }
+  }
+  document.getElementById("valMsg").textContent = invalid ? `พบค่าผิดช่วง ${fmt(invalid)} แถว (แนะนำตรวจเพิ่ม)` : "ผ่าน (ไม่พบค่าผิดช่วงในปี/เดือน/ชั่วโมง)";
+  document.getElementById("fmtMsg").textContent = `${fmt(cols.length)} คอลัมน์`;
+  const pct = rows.length ? (ok*100/rows.length) : 0;
+  document.getElementById("statusMsg").innerHTML = `<b>พร้อมใช้งาน ${pct.toFixed(2)}%</b>`;
+
+  // Quick facts
+  const dt = rows.map(r => r.crashDateTime).filter(v => !!v);
+  let minDT = "", maxDT = "";
+  if(dt.length){
+    dt.sort();
+    minDT = dt[0];
+    maxDT = dt[dt.length-1];
+  }
+  document.getElementById("qDateRange").textContent = (minDT && maxDT) ? `${minDT} → ${maxDT}` : "ไม่พบช่วงวันเวลา";
+  const uniq = (key) => new Set(rows.map(r => r[key]).filter(v => !isMissing(v))).size;
+  document.getElementById("qAreas").textContent = fmt(uniq("municipality"));
+  document.getElementById("qCollision").textContent = fmt(uniq("collisionType"));
+  document.getElementById("qWeather").textContent = fmt(uniq("weather"));
+
+  const geoRows = rows.filter(r => Number.isFinite(r.latitude) && Number.isFinite(r.longitude));
+  document.getElementById("qGeo").textContent = `${fmt(geoRows.length)} แถว`;
+
+
+  // Column table
+  const pretty = window.CrashData.pretty;
+  const used = Object.keys(pretty);
+  const desc = {
+    crashYear:"ปีที่เกิดอุบัติเหตุ (ค.ศ.)",
+    crashMonth:"เดือนที่เกิดอุบัติเหตุ (1–12)",
+    crashHour:"ชั่วโมงที่เกิดอุบัติเหตุ (0–23)",
+    municipality:"พื้นที่/เมืองที่เกิดเหตุ",
+    collisionType:"ประเภทการชน",
+    weather:"สภาพอากาศขณะเกิดเหตุ",
+    surfaceCondition:"สภาพพื้นผิวถนน",
+    light:"สภาพแสง",
+    trafficControl:"ลักษณะควบคุมจราจร",
+    injurySeverity:"ความรุนแรงการบาดเจ็บ",
+    driverAtFault:"คนขับผิด (Yes/No/Unknown)",
+    driverSubstanceAbuse:"สงสัยแอลกอฮอล์/สารเสพติด (คนขับ)",
+    speedLimit:"จำกัดความเร็วบริเวณนั้น",
+    routeType:"ประเภทเส้นทาง",
+    vehicleBodyType:"ประเภทรถ",
+    vehicleMovement:"ลักษณะการเคลื่อนที่ของรถ",
+    vehicleGoingDir:"ทิศทางที่รถกำลังไป",
+    driversLicenseState:"รัฐ/พื้นที่ของใบขับขี่",
+    agencyName:"หน่วยงานที่ทำรายงาน"
+  };
+  const tbody = document.getElementById("tblCols");
+  tbody.innerHTML = used.map(k => `
+    <tr>
+      <td><b>${k}</b></td>
+      <td>${pretty[k] || k}</td>
+      <td>${desc[k] || "-"}</td>
+    </tr>
+  `).join("");
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เข้าสู่ระบบ · Accident Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body>
+  <div class="container" style="min-height:100vh; display:grid; place-items:center;">
+    <div class="card" style="max-width:520px; width:100%; padding:18px;">
+      <div class="brand" style="margin-bottom:10px;">
+        <div class="logo"></div>
+        <div>
+          <h1 style="margin:0;font-size:18px;">Accident Dashboard</h1>
+          <p style="margin:3px 0 0; color:var(--muted); font-size:13px;">เข้าสู่ระบบเพื่อดูข้อมูลอุบัติเหตุ</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="badge">บัญชีตัวอย่าง: admin / 1234</span>
+        <span class="badge">หรือ user / 1234</span>
+      </div>
+
+      <hr class="soft"/>
+
+      <div class="filters">
+        <div class="field" style="grid-column: span 12;">
+          <label>ชื่อผู้ใช้</label>
+          <input class="input" id="username" placeholder="เช่น admin" autocomplete="username" />
+        </div>
+        <div class="field" style="grid-column: span 12;">
+          <label>รหัสผ่าน</label>
+          <input class="input" id="password" type="password" placeholder="เช่น 1234" autocomplete="current-password" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn primary" id="btnLogin">เข้าสู่ระบบ</button>
+        <button class="btn" id="btnRegister">สมัครสมาชิก (ผู้ชม)</button>
+      </div>
+
+      <p class="small" style="margin-top:12px;">
+        หมายเหตุ: ระบบล็อกอินนี้ใช้ localStorage (เหมาะสำหรับงานนำเสนอ/งานเรียน) ไม่ใช่ระบบจริงบนเซิร์ฟเวอร์
+      </p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    // if already logged in, go to about
+    if(window.Auth.session()){ location.href = "about.html"; }
+
+    const $ = (s) => document.querySelector(s);
+    const u = $("#username");
+    const p = $("#password");
+
+    document.getElementById("btnLogin").addEventListener("click", () => {
+      const res = window.Auth.login(u.value.trim(), p.value);
+      showToast(res.message);
+      if(res.ok) setTimeout(() => location.href = "about.html", 350);
+    });
+
+    document.getElementById("btnRegister").addEventListener("click", () => {
+      const res = window.Auth.register(u.value.trim(), p.value);
+      showToast(res.message);
+    });
+
+    [u,p].forEach(el => el.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") document.getElementById("btnLogin").click();
+    }));
+  </script>
+</body>
+</html>

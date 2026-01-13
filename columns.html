@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกี่ยวกับข้อมูล · Accident Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css" />
+</head>
+<body data-page="columns">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="brand">
+          <div class="logo"></div>
+          <div>
+            <h1>Accident Dashboard</h1>
+            <p>แดชบอร์ดการเกิดอุบัติเหตุ</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <a class="nav-item" data-nav="about" href="about.html">เกี่ยวกับข้อมูล <span class="pill">เกี่ยวกับ</span></a>
+        <a class="nav-item" data-nav="columns" href="columns.html">คอลัมน์ที่สำคัญ <span class="pill">คอลัมน์</span></a>
+        <a class="nav-item" data-nav="process" href="process.html">ขั้นตอนและวิธีจัดการข้อมูล <span class="pill">ขั้นตอน</span></a>
+        <a class="nav-item" data-nav="dashboard" href="dashboard.html">แดชบอร์ดข้อมูล <span class="pill">แดชบอร์ด</span></a>
+        <a class="nav-item" data-nav="authors" href="authors.html">ข้อมูลผู้จัดทำ <span class="pill">ผู้จัดทำ</span></a>
+      </nav>
+
+      <div class="sb-bottom">
+        <button class="btn" id="btnLogout" title="ออกจากระบบ">ออกจากระบบ</button>
+        <a class="btn primary" href="dashboard.html" title="ไปหน้าแดชบอร์ด">ดูกราฟ</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-header">
+        <div>
+          <h2>คอลัมน์ที่สำคัญ</h2>
+          <p>รวมคอลัมน์สำคัญที่ใช้ในแดชบอร์ด (อ่านง่าย) พร้อมค้นหาได้</p>
+        </div>
+        <div class="badge" id="sessionBadge">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+      </div>
+
+      <section class="grid">
+
+<div class="card">
+  <h3>คอลัมน์ที่สำคัญที่ใช้ในแดชบอร์ด (อ่านง่าย)</h3>
+  <div class="note">พิมพ์ค้นหาได้ เช่น “year”, “พื้นที่”, “ชน”, “weather”</div>
+  <hr class="soft"/>
+  <div class="filters" style="margin-bottom:10px;">
+    <div class="field" style="grid-column: span 6;">
+      <label>ค้นหาคอลัมน์</label>
+      <input class="input" id="colSearch" placeholder="ค้นหาชื่อคอลัมน์/คำอธิบาย..." />
+    </div>
+    <div class="field" style="grid-column: span 6; display:flex; align-items:flex-end; gap:10px;">
+      <span class="badge" id="colCount">–</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:30%;">คอลัมน์</th>
+          <th style="width:25%;">ชื่อที่แสดงบนเว็บ</th>
+          <th>คำอธิบายสั้น ๆ</th>
+        </tr>
+      </thead>
+      <tbody id="tblCols"></tbody>
+    </table>
+  </div>
+</div>
+
+</section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/common.js"></script>
+  <script>
+    // protect pages
+    const s = window.Auth.requireAuth();
+    const badge = document.getElementById("sessionBadge");
+    if(s && badge) badge.textContent = "ผู้ใช้: " + s.username + " · สิทธิ์: " + s.role;
+  </script>
+  
+<script src="assets/vendor/papaparse.min.js"></script>
+<script src="assets/vendor/chart.umd.min.js"></script>
+<script src="assets/vendor/leaflet.js"></script>
+
+
+
+
+
+<script src="assets/vendor/papaparse.min.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(async () => {
+  const rows = await window.CrashData.load();
+  const pretty = window.CrashData.pretty;
+  const used = Object.keys(pretty);
+
+  const desc = {
+    crashYear:"ปีที่เกิดอุบัติเหตุ (ค.ศ.)",
+    crashMonth:"เดือนที่เกิดอุบัติเหตุ (1–12)",
+    crashHour:"ชั่วโมงที่เกิดอุบัติเหตุ (0–23)",
+    municipality:"พื้นที่/เมืองที่เกิดเหตุ",
+    collisionType:"ประเภทการชน",
+    weather:"สภาพอากาศขณะเกิดเหตุ",
+    surfaceCondition:"สภาพพื้นผิวถนน",
+    light:"สภาพแสง",
+    trafficControl:"ลักษณะควบคุมจราจร",
+    injurySeverity:"ความรุนแรงการบาดเจ็บ",
+    driverAtFault:"คนขับผิด (Yes/No/Unknown)",
+    driverSubstanceAbuse:"สงสัยแอลกอฮอล์/สารเสพติด (คนขับ)",
+    speedLimit:"จำกัดความเร็วบริเวณนั้น",
+    routeType:"ประเภทเส้นทาง",
+    vehicleBodyType:"ประเภทรถ",
+    vehicleMovement:"ลักษณะการเคลื่อนที่ของรถ",
+    vehicleGoingDir:"ทิศทางที่รถกำลังไป",
+    driversLicenseState:"รัฐ/พื้นที่ของใบขับขี่",
+    agencyName:"หน่วยงานที่ทำรายงาน"
+  };
+
+  const all = used.map(k => ({
+    k, show: pretty[k] || k, d: desc[k] || "-"
+  }));
+
+  const tbody = document.getElementById("tblCols");
+  const count = document.getElementById("colCount");
+  const search = document.getElementById("colSearch");
+
+  function render(list){
+    tbody.innerHTML = list.map(x => `
+      <tr>
+        <td><b>${x.k}</b></td>
+        <td>${x.show}</td>
+        <td>${x.d}</td>
+      </tr>
+    `).join("");
+    count.textContent = `แสดง ${list.length.toLocaleString("th-TH")} คอลัมน์`;
+  }
+
+  render(all);
+
+  search.addEventListener("input", () => {
+    const q = (search.value || "").trim().toLowerCase();
+    if(!q) return render(all);
+    const filtered = all.filter(x =>
+      x.k.toLowerCase().includes(q) ||
+      String(x.show).toLowerCase().includes(q) ||
+      String(x.d).toLowerCase().includes(q)
+    );
+    render(filtered);
+  });
+})();
+</script>
+</body>
+</html>
